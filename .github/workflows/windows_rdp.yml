@@ -20,9 +20,10 @@ jobs:
         Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0
         Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name UserAuthentication -Value 0
         Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
-        net user bilalnxb "$env:RDP_PASSWORD" /add
-        net localgroup Administrators bilalnxb /add
-        net localgroup "Remote Desktop Users" bilalnxb /add
+        $pw = ConvertTo-SecureString $env:RDP_PASSWORD -AsPlainText -Force
+        New-LocalUser -Name "bilalnxb" -Password $pw -PasswordNeverExpires -AccountNeverExpires
+        Add-LocalGroupMember -Group "Administrators" -Member "bilalnxb"
+        Add-LocalGroupMember -Group "Remote Desktop Users" -Member "bilalnxb"
         Restart-Service TermService -Force
 
     - name: Install and connect Tailscale
